@@ -18,8 +18,10 @@ if(isset($_GET["opt"]) && $_GET["opt"]=="search_clients"){
 
 // Endpoint: Get Professionals by Service (V2 - Grid with Availability)
 if(isset($_GET["opt"]) && $_GET["opt"]=="get_staff_grid"){
+    $service_id = $_GET["service_id"];
     $date = $_GET["date"];
-    $professionals = ProfessionalData::getAll();
+    $service = ProductData::getById($service_id);
+    $professionals = ProfessionalData::getAllByCategory($service->category_id);
     $day_of_week = date("N", strtotime($date));
     
     $html = '<div class="row g-3">';
@@ -143,6 +145,7 @@ if(isset($_GET["opt"]) && $_GET["opt"]=="add"){
     }
 
     $a->professional_id = (isset($_POST["professional_id"]) && $_POST["professional_id"]!="") ? $_POST["professional_id"] : 0;
+    $a->product_id = (isset($_POST["product_id"]) && $_POST["product_id"]!="") ? $_POST["product_id"] : 0;
     $a->office_id = (isset($_POST["office_id"]) && $_POST["office_id"]!="") ? $_POST["office_id"] : 1;
     $a->date = $_POST["date"];
     $a->time = $_POST["time"];
@@ -152,8 +155,8 @@ if(isset($_GET["opt"]) && $_GET["opt"]=="add"){
     $a->kind = 1; // Internal
     
     // Safety check for SQL
-    if($a->person_id == 0 || $a->professional_id == 0){
-        echo "Error: Faltan datos obligatorios (Cliente o Profesional).";
+    if($a->person_id == 0 || $a->professional_id == 0 || $a->product_id == 0){
+        echo "Error: Faltan datos obligatorios (Cliente, Profesional o Servicio).";
         die();
     }
 

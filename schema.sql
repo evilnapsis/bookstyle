@@ -140,6 +140,26 @@ create table if not exists schedule (
     foreign key (professional_id) references professional(id)
 );
 
+-- MODULO: CATALOGO UNIFICADO (Productos y Servicios)
+
+/* product: Listado unificado de productos (stockables) y servicios (no stockables) */
+create table if not exists product (
+    id int not null auto_increment primary key,
+    name varchar(255),
+    description text,
+    price_in decimal(10,2), -- Costo 
+    price_out decimal(10,2), -- Precio de venta
+    duration int default 0, -- Duración en minutos (solo para servicios)
+    stock int default 0, -- Solo para kind=1
+    image varchar(255),
+    category_id int,
+    kind int default 1, -- 1: Producto, 2: Servicio
+    is_active boolean default 1,
+    is_web boolean default 0,
+    created_at datetime,
+    foreign key (category_id) references category(id)
+);
+
 -- MODULO: OPERACIONES (Citas e Ingresos)
 
 /* appointment: Registro central de citas */
@@ -148,6 +168,7 @@ create table if not exists appointment (
     person_id int, 
     professional_id int, 
     office_id int, 
+    product_id int, 
     date date,
     time time,
     reason text,
@@ -158,6 +179,7 @@ create table if not exists appointment (
     foreign key (person_id) references person(id),
     foreign key (professional_id) references professional(id),
     foreign key (office_id) references office(id),
+    foreign key (product_id) references product(id),
     foreign key (payment_method_id) references payment_method(id)
 );
 
@@ -199,6 +221,13 @@ insert ignore into category (id, name, color, created_at) values
 (1, "Barbería Clásica", "#6366f1", NOW()),
 (2, "Estilismo", "#ec4899", NOW()),
 (3, "Tratamientos Faciales", "#10b981", NOW());
+
+insert ignore into product (id, name, description, price_out, duration, kind, category_id, is_active, is_web, created_at) values
+(1, "Corte de Cabello", "Corte tradicional", 15.00, 30, 2, 1, 1, 1, NOW()),
+(2, "Perfilado de Barba", "Afeitado premium", 10.00, 20, 2, 1, 1, 1, NOW());
+
+insert ignore into product (id, name, description, price_in, price_out, stock, kind, category_id, is_active, is_web, created_at) values
+(3, "Cera Mate 100ml", "Cera fijadora", 5.00, 12.00, 20, 1, 1, 1, 0, NOW());
 
 insert ignore into office (id, name, location, created_at) values
 (1, "Cabina Principal", "Nivel 1 - Local A", NOW());

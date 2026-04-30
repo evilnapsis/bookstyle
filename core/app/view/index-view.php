@@ -89,6 +89,7 @@ $professionals = ProfessionalData::getAll();
             <thead class="bg-light text-muted small">
               <tr>
                 <th class="ps-4">Cliente</th>
+                <th>Servicio</th>
                 <th>Profesional</th>
                 <th>Fecha/Hora</th>
                 <th class="pe-4">Estado</th>
@@ -100,9 +101,11 @@ $professionals = ProfessionalData::getAll();
                       $per = PersonData::getById($app->person_id);
                       $pro = ProfessionalData::getById($app->professional_id);
                       $u_pro = UserData::getById($pro->user_id);
+                      $svc = ProductData::getById($app->product_id);
                   ?>
                   <tr>
                     <td class="ps-4 fw-bold"><?php echo $per->name." ".$per->lastname; ?></td>
+                    <td class="small text-indigo-600 fw-bold"><?php echo $svc ? $svc->name : "N/A"; ?></td>
                     <td class="small"><?php echo $u_pro->name; ?></td>
                     <td class="small"><?php echo $app->date." ".$app->time; ?></td>
                     <td class="pe-4"><span class="badge bg-warning text-dark rounded-pill"><?php echo $app->status; ?></span></td>

@@ -93,6 +93,15 @@
           </a>
         </li>
         <?php endif; ?>
+        <?php if($can("products") || $can("categories")): ?>
+        <li class="nav-title text-uppercase small">Catálogos</li>
+        <?php if($can("products")): ?>
+        <li class="nav-item">
+          <a class="nav-link" href="./?view=products&opt=all">
+            <i class="nav-icon bi bi-box-seam"></i> Productos / Serv.
+          </a>
+        </li>
+        <?php endif; ?>
         <?php if($can("categories")): ?>
         <li class="nav-item">
           <a class="nav-link" href="./?view=categories&opt=all">

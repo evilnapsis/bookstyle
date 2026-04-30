@@ -2,6 +2,7 @@
 $opt = isset($_GET["opt"]) ? $_GET["opt"] : "all";
 $professionals = ProfessionalData::getAll();
 $clients = PersonData::getClients();
+$services = ProductData::getServices();
 ?>
 <div class="row">
     <div class="col-md-12">
@@ -36,6 +37,7 @@ $clients = PersonData::getClients();
                                 <th class="ps-4">ID</th>
                                 <th>Cliente</th>
                                 <th>Profesional</th>
+                                <th>Servicio</th>
                                 <th>Fecha / Hora</th>
                                 <th>Saldo</th>
                                 <th>Estado</th>
@@ -47,16 +49,18 @@ $clients = PersonData::getClients();
                                 $per = PersonData::getById($a->person_id);
                                 $pro = ProfessionalData::getById($a->professional_id);
                                 $u_pro = UserData::getById($pro->user_id);
+                                $svc = ProductData::getById($a->product_id);
                                 $pm = PaymentMethodData::getById($a->payment_method_id);
                                 
                                 $total_paid = PaymentData::sumByAppointmentId($a->id);
-                                $price = 0; // Price logic removed
+                                $price = $svc ? $svc->price_out : 0;
                                 $balance = $price - $total_paid;
                             ?>
                                 <tr>
                                     <td class="ps-4 text-muted small">#<?php echo $a->id; ?></td>
                                     <td class="fw-bold"><?php echo $per ? $per->name." ".$per->lastname : "N/A"; ?></td>
                                     <td><?php echo $u_pro->name; ?></td>
+                                    <td><span class="badge bg-indigo-100 text-indigo-700"><?php echo $svc ? $svc->name : "N/A"; ?></span></td>
                                     <td>
                                         <div class="fw-bold"><i class="bi bi-calendar-event me-1"></i> <?php echo $a->date; ?></div>
                                         <div class="small text-muted"><i class="bi bi-clock me-1"></i> <?php echo $a->time; ?></div>
@@ -244,6 +248,7 @@ $clients = PersonData::getClients();
                             <div class="text-start">
                                 <p><strong>Cliente:</strong> ${info.event.extendedProps.person}</p>
                                 <p><strong>Especialista:</strong> ${info.event.extendedProps.professional}</p>
+                                <p><strong>Servicio:</strong> ${info.event.extendedProps.service}</p>
                                 <p><strong>Estado:</strong> ${info.event.extendedProps.status}</p>
                             </div>
                         `,
@@ -269,8 +274,9 @@ $clients = PersonData::getClients();
                         <div class="d-flex justify-content-between mb-5 position-relative mx-auto" style="max-width: 600px;">
                             <div class="position-absolute w-100 top-50 start-0 border-top border-2" style="z-index: 1;"></div>
                             <div class="text-center bg-white px-2 position-relative" style="z-index:2"><div class="wizard-step-circle mx-auto active" id="wizard-ind-1">1</div><small class="fw-bold d-none d-md-block mt-2">CLIENTE</small></div>
-                            <div class="text-center bg-white px-2 position-relative" style="z-index:2"><div class="wizard-step-circle mx-auto" id="wizard-ind-2">2</div><small class="fw-bold d-none d-md-block mt-2">DISPONIBILIDAD</small></div>
-                            <div class="text-center bg-white px-2 position-relative" style="z-index:2"><div class="wizard-step-circle mx-auto" id="wizard-ind-3">3</div><small class="fw-bold d-none d-md-block mt-2">PAGO</small></div>
+                            <div class="text-center bg-white px-2 position-relative" style="z-index:2"><div class="wizard-step-circle mx-auto" id="wizard-ind-2">2</div><small class="fw-bold d-none d-md-block mt-2">SERVICIO</small></div>
+                            <div class="text-center bg-white px-2 position-relative" style="z-index:2"><div class="wizard-step-circle mx-auto" id="wizard-ind-3">3</div><small class="fw-bold d-none d-md-block mt-2">DISPONIBILIDAD</small></div>
+                            <div class="text-center bg-white px-2 position-relative" style="z-index:2"><div class="wizard-step-circle mx-auto" id="wizard-ind-4">4</div><small class="fw-bold d-none d-md-block mt-2">PAGO</small></div>
                         </div>
 
                         <div id="wizard-content">
@@ -299,11 +305,42 @@ $clients = PersonData::getClients();
 
 
 
+                            <!-- Step 2: Service -->
+                            <div id="wiz-step-2" class="wizard-view d-none">
+                                <h5 class="fw-bold mb-4 text-center d-flex align-items-center justify-content-center">
+                                    <button class="btn btn-light btn-sm rounded-circle me-3" onclick="goToStep(1)"><i class="bi bi-arrow-left"></i></button> 
+                                    2. ¿Qué servicio desea?
+                                </h5>
+                                <div class="row g-3">
+                                    <?php foreach($services as $s): ?>
+                                    <div class="col-md-6">
+                                        <div class="card service-sel overflow-hidden border-2 cursor-pointer h-100 transition-all shadow-sm" onclick="selectService(<?php echo $s->id; ?>, '<?php echo addslashes($s->name); ?>')">
+                                            <div style="height: 120px; overflow: hidden; background: #f8fafc;" class="d-flex align-items-center justify-content-center">
+                                                <?php if($s->image): ?>
+                                                    <img src="storage/products/<?php echo $s->image; ?>" class="w-100 h-100" style="object-fit: cover;">
+                                                <?php else: ?>
+                                                    <i class="bi bi-scissors fs-1 text-indigo-200"></i>
+                                                <?php endif; ?>
+                                            </div>
+                                            <div class="card-body p-4">
+                                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                                <h6 class="fw-bold mb-0"><?php echo $s->name; ?></h6>
+                                                <div class="text-indigo-600 fw-bold h5 mb-0">$<?php echo number_format($s->price_out, 2); ?></div>
+                                            </div>
+                                            <p class="small text-muted mb-0"><?php echo $s->description; ?></p>
+                                            <div class="mt-3 small text-indigo-500 fw-bold"><i class="bi bi-clock me-1"></i> <?php echo (isset($s->duration)?$s->duration:'30'); ?> min</div>
+                                        </div>
+                                    </div>
+                                    </div>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+
                             <!-- Step 3: Combined Availability (Date, Staff Grid, Slots) -->
                             <div id="wiz-step-3" class="wizard-view d-none">
                                 <h5 class="fw-bold mb-4 text-center d-flex align-items-center justify-content-center">
-                                    <button class="btn btn-light btn-sm rounded-circle me-3" onclick="goToStep(1)"><i class="bi bi-arrow-left"></i></button> 
-                                    2. Fecha, Staff y Horario
+                                    <button class="btn btn-light btn-sm rounded-circle me-3" onclick="goToStep(2)"><i class="bi bi-arrow-left"></i></button> 
+                                    3. Fecha, Staff y Horario
                                 </h5>
                                 
                                 <div class="row justify-content-center mb-5">
@@ -327,8 +364,8 @@ $clients = PersonData::getClients();
                             <!-- Step 4: Confirmation & Payment -->
                             <div id="wiz-step-4" class="wizard-view d-none">
                                 <h5 class="fw-bold mb-4 text-center d-flex align-items-center justify-content-center">
-                                    <button class="btn btn-light btn-sm rounded-circle me-3" onclick="goToStep(2)"><i class="bi bi-arrow-left"></i></button> 
-                                    3. Resumen y Pago
+                                    <button class="btn btn-light btn-sm rounded-circle me-3" onclick="goToStep(3)"><i class="bi bi-arrow-left"></i></button> 
+                                    4. Resumen y Pago
                                 </h5>
                                 <div class="row g-4">
                                     <div class="col-md-6">
@@ -386,7 +423,7 @@ $clients = PersonData::getClients();
                 document.querySelectorAll('.wizard-view').forEach(el => el.classList.add('d-none'));
                 document.getElementById('wiz-step-' + step).classList.remove('d-none');
                 
-                for(let i=1; i<=3; i++){
+                for(let i=1; i<=4; i++){
                     let ind = document.getElementById('wizard-ind-' + i);
                     if(i <= step) ind.classList.add('active');
                     else ind.classList.remove('active');
@@ -422,6 +459,12 @@ $clients = PersonData::getClients();
                     wizData.client_name = n + " " + document.getElementById('new_client_lastname').value;
                 }
                 goToStep(2);
+            }
+
+            function selectService(id, name) {
+                wizData.product_id = id;
+                wizData.product_name = name;
+                goToStep(3);
                 loadStaffGrid();
             }
 
@@ -438,7 +481,7 @@ $clients = PersonData::getClients();
                 document.getElementById('staff-grid-container').innerHTML = '<div class="text-center text-muted py-4"><div class="spinner-border spinner-border-sm me-2"></div> Analizando disponibilidad...</div>';
                 document.getElementById('slots-section').classList.add('d-none');
                 
-                fetch(`index.php?action=appointments&opt=get_staff_grid&date=${wizData.date}`)
+                fetch(`index.php?action=appointments&opt=get_staff_grid&date=${wizData.date}&service_id=${wizData.product_id}`)
                     .then(res => res.text())
                     .then(html => {
                         document.getElementById('staff-grid-container').innerHTML = html;
@@ -467,10 +510,11 @@ $clients = PersonData::getClients();
                 wizData.time = time;
                 document.getElementById('wiz-summary').innerHTML = `
                     <div class="border-bottom pb-2 mb-2 d-flex justify-content-between"><span class="text-muted">Cliente</span><span class="fw-bold">${wizData.client_name}</span></div>
+                    <div class="border-bottom pb-2 mb-2 d-flex justify-content-between"><span class="text-muted">Servicio</span><span class="fw-bold">${wizData.product_name}</span></div>
                     <div class="border-bottom pb-2 mb-2 d-flex justify-content-between"><span class="text-muted">Staff</span><span class="fw-bold">${wizData.professional_name}</span></div>
                     <div class="d-flex justify-content-between text-indigo-600 h5 mb-0 fw-bold"><span class="text-muted">Fecha y Hora</span><span>${wizData.date} @ ${wizData.time}</span></div>
                 `;
-                goToStep(3);
+                goToStep(4);
             }
 
             function finishWizard() {

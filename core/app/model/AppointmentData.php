@@ -6,6 +6,7 @@ class AppointmentData {
 	public $person_id;
 	public $professional_id;
 	public $office_id;
+	public $product_id;
 	public $date;
 	public $time;
 	public $reason;
@@ -19,6 +20,7 @@ class AppointmentData {
 		$this->person_id = "";
 		$this->professional_id = "";
 		$this->office_id = "";
+		$this->product_id = "";
 		$this->date = "";
 		$this->time = "";
 		$this->reason = "";
@@ -29,13 +31,13 @@ class AppointmentData {
 	}
 
 	public function add(){
-		$sql = "insert into ".self::$tablename." (person_id,professional_id,office_id,date,time,reason,status,payment_method_id,kind,created_at) ";
-		$sql .= "value ($this->person_id,$this->professional_id,$this->office_id,\"$this->date\",\"$this->time\",\"$this->reason\",\"$this->status\",$this->payment_method_id,$this->kind,$this->created_at)";
+		$sql = "insert into ".self::$tablename." (person_id,professional_id,office_id,product_id,date,time,reason,status,payment_method_id,kind,created_at) ";
+		$sql .= "value ($this->person_id,$this->professional_id,$this->office_id,$this->product_id,\"$this->date\",\"$this->time\",\"$this->reason\",\"$this->status\",$this->payment_method_id,$this->kind,$this->created_at)";
 		return Executor::doit($sql);
 	}
 
 	public function update(){
-		$sql = "update ".self::$tablename." set person_id=$this->person_id,professional_id=$this->professional_id,office_id=$this->office_id,date=\"$this->date\",time=\"$this->time\",reason=\"$this->reason\",status=\"$this->status\",payment_method_id=$this->payment_method_id where id=$this->id";
+		$sql = "update ".self::$tablename." set person_id=$this->person_id,professional_id=$this->professional_id,office_id=$this->office_id,product_id=$this->product_id,date=\"$this->date\",time=\"$this->time\",reason=\"$this->reason\",status=\"$this->status\",payment_method_id=$this->payment_method_id where id=$this->id";
 		Executor::doit($sql);
 	}
 
