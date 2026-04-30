@@ -119,6 +119,7 @@
             <i class="nav-icon bi bi-credit-card-2-front"></i> Métodos de Pago
           </a>
         </li>
+        <?php endif; ?>
 
         <?php if($can("persons")): ?>
         <li class="nav-item">
